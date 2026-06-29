@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sayın Hakim</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        body { font-family: sans-serif; background-color: #1a1a1a; color: #fff; padding: 20px; display: flex; flex-direction: column; height: 100vh; justify-content: space-between; }
+        header { text-align: center; background: #2a2a2a; padding: 15px; border-radius: 10px; }
+        .stats { display: flex; justify-content: space-around; margin-top: 10px; }
+        .stat-box { background: #3a3a3a; padding: 5px 15px; border-radius: 5px; font-weight: bold; }
+        #court-room { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; margin: 20px 0; background: #222; border: 2px solid #cd7f32; border-radius: 15px; padding: 20px; text-align: center; }
+        #case-title { font-size: 1.3rem; color: #cd7f32; margin-bottom: 15px; font-weight: bold; }
+        #case-desc { font-size: 1.1rem; margin-bottom: 20px; line-height: 1.4; }
+        #evidence { font-style: italic; color: #bbb; background: #2d2d2d; padding: 10px; border-radius: 5px; width: 100%; }
+        .actions { display: flex; gap: 15px; width: 100%; }
+        button { flex: 1; padding: 20px; font-size: 1.2rem; font-weight: bold; border: none; border-radius: 12px; color: white; }
+        .btn-innocent { background-color: #2e7d32; }
+        .btn-guilty { background-color: #c62828; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>⚖️ SAYIN HAKİM ⚖️</h2>
+        <div class="stats">
+            <div class="stat-box">Adalet: <span id="stat-justice">50</span></div>
+            <div class="stat-box">Halk: <span id="stat-public">50</span></div>
+        </div>
+    </header>
+
+    <div id="court-room">
+        <div id="case-title">Dava Yükleniyor...</div>
+        <div id="case-desc">Lütfen bekleyin...</div>
+        <div id="evidence">Kanıt: Araştırılıyor...</div>
+    </div>
+
+    <div class="actions">
+        <button class="btn-innocent" onclick="makeDecision('beraat')">SUÇSUZ</button>
+        <button class="btn-guilty" onclick="makeDecision('suclu')">SUÇLU</button>
+    </div>
+
+    <script>
+        const cases = [
+            {
+                title: "Kuyumcu Soygunu",
+                desc: "Sanık olay anında evde uyuduğunu söylüyor. Ancak dükkanın hemen arkasındaki sokakta üzerinde parmak izi olan cüzdanı düşürülmüş olarak bulundu.",
+                evidence: "Kanıt: Olay yerinde bulunan sanığa ait parmak izli cüzdan.",
+                correct: "suclu",
+                justiceEffect: 15, publicEffect: 10
+            },
+            {
+                title: "Ekmek Hırsızlığı",
+                desc: "14 yaşındaki bir çocuk, kardeşleri aç olduğu için fırından 3 ekmek çalarken yakalandı. Fırıncı şikayetçi ve ceza almasını istiyor.",
+                evidence: "Kanıt: Boş bir cüzdan ve ağlayan çocuk.",
+                correct: "beraat", 
+                justiceEffect: -5, publicEffect: 20
+            },
+            {
+                title: "Hız Tutkunu Fenomen",
+                desc: "Ünlü bir sosyal medya fenomeni, lüks arabasıyla şehir içinde saatte 180 km hızla giderken yakalandı. 'Sadece video çekiyordum' diyor.",
+                evidence: "Kanıt: Kendi hesabında paylaştığı hız videosu.",
+                correct: "suclu",
+                justiceEffect: 20, publicEffect: 15
+            }
+        ];
+
+        let currentCaseIndex = 0;
+        let stats = { justice: 50, public: 50 };
+
+        function loadCase() {
+            if (currentCaseIndex >= cases.length) {
+                document.getElementById('court-room').innerHTML = `
+                    <h2 style='color:#cd7f32; margin-bottom:15px;'>Oyun Bitti!</h2>
+                    <p>Tüm davaları sonuçlandırdınız.</p>
+                    <p style='margin: 10px 0;'>Son Adalet Skoru: ${stats.justice}</p>
+                    <p>Son Halk Skoru: ${stats.public}</p>
+                    <button onclick='location.reload()' style='margin-top:20px; background:#444; max-width:200px;'>Yeniden Başla</button>
+                `;
+                document.querySelector('.actions').style.display = 'none';
+                return;
+            }
+
+            let c = cases[currentCaseIndex];
+            document.getElementById('case-title').innerText = c.title;
+            document.getElementById('case-desc').innerText = c.desc;
+            document.getElementById('evidence').innerText = c.evidence;
+        }
+
+        function makeDecision(playerChoice) {
+            let c = cases[currentCaseIndex];
+            
+            if (playerChoice === c.correct) {
+                stats.justice += c.justiceEffect;
+                stats.public += c.publicEffect;
+                alert("Kararın uygulandı! Adalet yerini buldu.");
+            } else {
+                stats.justice -= Math.abs(c.justiceEffect);
+                stats.public -= Math.abs(c.publicEffect);
+                alert("Kararın şehirde büyük tartışmalara yol açtı!");
+            }
+
+            stats.justice = Math.max(0, Math.min(100, stats.justice));
+            stats.public = Math.max(0, Math.min(100, stats.public));
+
+            document.getElementById('stat-justice').innerText = stats.justice;
+            document.getElementById('stat-public').innerText = stats.public;
+
+            currentCaseIndex++;
+            loadCase();
+        }
+
+        loadCase();
+    </script>
+</body>
+</html>
